@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+:root {
+  --paper: #faf8f3;
+  --paper-warm: #f3ede2;
+  --ink: #18261d;
+  --ink-muted: #5a6a60;
+  --forest: #1f4d3a;
+  --forest-dark: #143a2b;
+  --moss: #2e6b52;
+  --sand: #e8dfcf;
+  --line: #d8cebc;
+  --line-light: #e8e1d5;
+  --gold: #c9a45c;
+  --danger: #b84a3a;
+  --danger-bg: #fbefed;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -7,5 +23,89 @@
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body), "Noto Sans Bengali", sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-display), "Noto Serif Bengali", serif;
+}
+
+.auth-input {
+  width: 100%;
+  border-radius: 0.875rem;
+  border: 1px solid var(--line);
+  background: #fffdfa;
+  padding: 0.8rem 1rem;
+  font-size: 0.95rem;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.auth-input::placeholder {
+  color: #a39a8b;
+}
+
+.auth-input:hover {
+  border-color: #b9ad98;
+}
+
+.auth-input:focus {
+  border-color: var(--moss);
+  box-shadow: 0 0 0 4px rgba(46, 107, 82, 0.1);
+  background: #ffffff;
+}
+
+.auth-label {
+  display: block;
+  margin-bottom: 0.45rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #2f3f36;
+}
+
+.auth-submit {
+  width: 100%;
+  border: none;
+  border-radius: 0.875rem;
+  background: var(--forest);
+  padding: 0.9rem 1rem;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: #f7f4ee;
+  cursor: pointer;
+  transition: background-color 180ms ease, transform 120ms ease, box-shadow 180ms ease;
+  box-shadow: 0 8px 20px rgba(31, 77, 58, 0.18);
+}
+
+.auth-submit:hover:not(:disabled) {
+  background: var(--forest-dark);
+  transform: translateY(-1px);
+}
+
+.auth-submit:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.auth-submit:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+@keyframes auth-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auth-rise {
+  animation: auth-rise 420ms ease-out both;
 }
