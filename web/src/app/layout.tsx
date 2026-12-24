@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
-import { Noto_Sans_Bengali, Noto_Serif_Bengali } from "next/font/google";
+import { Inter, Noto_Sans_Bengali, Noto_Serif_Bengali } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/store/auth-context";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 const bodyFont = Noto_Sans_Bengali({
   subsets: ["bengali", "latin"],
@@ -17,8 +23,9 @@ const displayFont = Noto_Serif_Bengali({
 });
 
 export const metadata: Metadata = {
-  title: "খতিয়ান দলিল",
-  description: "খতিয়ান ও দলিল ব্যবস্থাপনা",
+  title: "খতিয়ান দলিল — ভূমি নথি ব্যবস্থাপনা",
+  description:
+    "খতিয়ান ও দলিল সংরক্ষণ, তুলনা এবং রিপোর্ট তৈরি করুন নিরাপদ ও সহজভাবে। আপনার ভূমি নথির জন্য একটি আধুনিক ডিজিটাল ঠিকানা।",
 };
 
 export default function RootLayout({
@@ -27,7 +34,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="bn" className={`${bodyFont.variable} ${displayFont.variable}`}>
+    <html lang="bn" className={`${inter.variable} ${bodyFont.variable} ${displayFont.variable}`}>
       <body className="font-body antialiased">
         <AuthProvider>{children}</AuthProvider>
       </body>
