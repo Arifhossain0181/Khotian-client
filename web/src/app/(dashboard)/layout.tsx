@@ -1,9 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useAuth } from "@/store/auth-context";
+import { dashboardPathForRole } from "@/lib/rbac";
+
+function NavLink({ href, label }: { href: string; label: string }) {
+  const pathname = usePathname();
+  const active = pathname === href || pathname.startsWith(`${href}/`);
+  return (
+    <Link
+      href={href}
+      className={`rounded-md px-2.5 py-1.5 text-sm transition ${
+        active
+          ? "bg-[#eef5f1] font-medium text-[var(--forest)]"
+          : "text-slate-700 hover:bg-slate-50 hover:text-[var(--forest)]"
+      }`}
+    >
+      {label}
+    </Link>
+  );
+}
 
 export default function DashboardLayout({
   children,
@@ -29,22 +47,29 @@ export default function DashboardLayout({
 
   if (!user) return null;
 
+  const dashboardHref = dashboardPathForRole(user.role);
+
   return (
     <div className="min-h-screen bg-slate-50">
       <header className="border-b bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <div className="flex items-center gap-6">
-            <Link href="/documents" className="text-lg font-semibold text-emerald-800">
+            <Link href={dashboardHref} className="text-lg font-semibold text-emerald-800">
               খতিয়ান দলিল
             </Link>
-            <nav aria-label="ড্যাশবোর্ড" className="flex items-center gap-4 text-sm text-slate-700">
-              <Link href="/documents" className="hover:text-emerald-700">দলিল</Link>
-              <Link href="/comparisons" className="hover:text-emerald-700">তুলনা</Link>
-              <Link href="/reports" className="hover:text-emerald-700">রিপোর্ট</Link>
+            <nav aria-label="ড্যাশবোর্ড" className="flex items-center gap-1 text-sm">
+              <NavLink href={dashboardHref} label="ড্যাশবোর্ড" />
+              <NavLink href="/documents" label="দলিল" />
+              <NavLink href="/comparisons" label="তুলনা" />
+              <NavLink href="/reports" label="রিপোর্ট" />
+              {user.role === "ADMIN" && <NavLink href="/dashboard/admin/users" label="ব্যবহারকারী" />}
             </nav>
           </div>
           <div className="flex items-center gap-3 text-sm">
-            <span className="hidden text-slate-600 sm:inline">{user.name}</span>
+            <span className="hidden rounded-full border border-[var(--line)] bg-[var(--paper-warm)] px-2.5 py-1 text-xs text-[var(--ink-muted)] sm:inline">
+              {user.role === "ADMIN" ? "অ্যাডমিন" : "ব্যবহারকারী"}
+            </span>
+            <span className="hidden text-slate-600 md:inline">{user.name}</span>
             <button
               type="button"
               onClick={() => void logout().then(() => router.replace("/login"))}

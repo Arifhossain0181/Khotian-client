@@ -58,7 +58,7 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!loading && user) router.replace("/documents");
+    if (!loading && user) router.replace("/dashboard");
   }, [loading, user, router]);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -67,7 +67,7 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       await login(email.trim(), password);
-      router.replace("/documents");
+      router.replace("/dashboard");
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {

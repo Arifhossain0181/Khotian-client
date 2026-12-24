@@ -78,7 +78,7 @@ export default function RegisterPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!loading && user) router.replace("/documents");
+    if (!loading && user) router.replace("/dashboard");
   }, [loading, user, router]);
 
   const score = useMemo(() => passwordScore(password), [password]);
@@ -97,7 +97,7 @@ export default function RegisterPage() {
     setSubmitting(true);
     try {
       await register(name.trim(), email.trim(), password);
-      router.replace("/documents");
+      router.replace("/dashboard");
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
