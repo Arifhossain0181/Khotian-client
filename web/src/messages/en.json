@@ -1,1 +1,32 @@
-{}
+{
+  "brand": "Khatian Dolil",
+  "nav": {
+    "dashboard": "Dashboard",
+    "documents": "Documents",
+    "comparisons": "Compare",
+    "reports": "Reports",
+    "users": "Users",
+    "logout": "Logout"
+  },
+  "workspace": {
+    "label": "Workspace",
+    "loading": "Loading...",
+    "create": "New Workspace"
+  },
+  "documents": {
+    "title": "Land Documents & Khatians",
+    "uploadTitle": "Upload a new document",
+    "uploadHint": "Drag and drop a PDF, JPG, or PNG file or click to select",
+    "status": {
+      "UPLOADED": "Uploaded",
+      "SCANNING": "Scanning",
+      "QUARANTINED": "Quarantined",
+      "QUEUED": "Queued",
+      "PROCESSING": "Processing",
+      "NEEDS_REVIEW": "Needs Review",
+      "COMPLETED": "Completed",
+      "FAILED": "Failed"
+    }
+  },
+  "disclaimer": "This platform is an informational and document-review assistant only. It does not certify legal ownership or document authenticity."
+}

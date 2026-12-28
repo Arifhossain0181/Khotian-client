@@ -1,10 +1,14 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { useAuth } from "@/store/auth-context";
 import { dashboardPathForRole } from "@/lib/rbac";
+import { fetchWorkspaces } from "@/services/workspaces";
+import { useAuth } from "@/store/auth-context";
+import { useWorkspaceStore } from "@/store/workspace-store";
 
 function NavLink({ href, label }: { href: string; label: string }) {
   const pathname = usePathname();
@@ -30,6 +34,23 @@ export default function DashboardLayout({
 }>) {
   const { user, loading, logout } = useAuth();
   const router = useRouter();
+  const tNav = useTranslations("nav");
+  const tBrand = useTranslations();
+  const { activeWorkspaceId, setActiveWorkspaceId, locale, setLocale } = useWorkspaceStore();
+
+  const { data: workspaces } = useQuery({
+    queryKey: ["workspaces", user?.id],
+    queryFn: fetchWorkspaces,
+    enabled: Boolean(user),
+  });
+
+  useEffect(() => {
+    if (!workspaces?.length) return;
+    const valid = workspaces.some((ws) => ws.id === activeWorkspaceId);
+    if (!valid) {
+      setActiveWorkspaceId(workspaces[0].id);
+    }
+  }, [workspaces, activeWorkspaceId, setActiveWorkspaceId]);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -52,30 +73,58 @@ export default function DashboardLayout({
   return (
     <div className="min-h-screen bg-slate-50">
       <header className="border-b bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-6">
             <Link href={dashboardHref} className="text-lg font-semibold text-emerald-800">
-              খতিয়ান দলিল
+              {tBrand("brand")}
             </Link>
-            <nav aria-label="ড্যাশবোর্ড" className="flex items-center gap-1 text-sm">
-              <NavLink href={dashboardHref} label="ড্যাশবোর্ড" />
-              <NavLink href="/documents" label="দলিল" />
-              <NavLink href="/comparisons" label="তুলনা" />
-              <NavLink href="/reports" label="রিপোর্ট" />
-              {user.role === "ADMIN" && <NavLink href="/dashboard/admin/users" label="ব্যবহারকারী" />}
+            <nav aria-label={tNav("dashboard")} className="flex items-center gap-1 text-sm">
+              <NavLink href={dashboardHref} label={tNav("dashboard")} />
+              <NavLink href="/documents" label={tNav("documents")} />
+              <NavLink href="/comparisons" label={tNav("comparisons")} />
+              <NavLink href="/reports" label={tNav("reports")} />
+              {user.role === "ADMIN" && <NavLink href="/dashboard/admin/users" label={tNav("users")} />}
             </nav>
           </div>
-          <div className="flex items-center gap-3 text-sm">
-            <span className="hidden rounded-full border border-[var(--line)] bg-[var(--paper-warm)] px-2.5 py-1 text-xs text-[var(--ink-muted)] sm:inline">
-              {user.role === "ADMIN" ? "অ্যাডমিন" : "ব্যবহারকারী"}
-            </span>
-            <span className="hidden text-slate-600 md:inline">{user.name}</span>
+          <div className="flex items-center gap-2.5 text-sm">
+            {workspaces && workspaces.length > 0 && (
+              <select
+                aria-label={tBrand("workspace.label")}
+                value={activeWorkspaceId ?? workspaces[0].id}
+                onChange={(e) => setActiveWorkspaceId(e.target.value)}
+                className="hidden max-w-[170px] truncate rounded-md border border-[var(--line)] bg-[var(--paper)] px-2.5 py-1 text-xs text-[var(--ink)] sm:inline-block"
+              >
+                {workspaces.map((ws) => (
+                  <option key={ws.id} value={ws.id}>
+                    {ws.name}
+                  </option>
+                ))}
+              </select>
+            )}
             <button
               type="button"
-              onClick={() => void logout().then(() => router.replace("/login"))}
+              onClick={() => setLocale(locale === "bn" ? "en" : "bn")}
+              className="rounded-md border border-[var(--line)] px-2 py-1 text-xs font-medium text-[var(--ink-muted)] hover:bg-[var(--paper-warm)]"
+            >
+              {locale === "bn" ? "EN" : "বাংলা"}
+            </button>
+            <span className="hidden rounded-full border border-[var(--line)] bg-[var(--paper-warm)] px-2.5 py-1 text-xs text-[var(--ink-muted)] md:inline">
+              {user.role === "ADMIN" ? "অ্যাডমিন" : "ব্যবহারকারী"}
+            </span>
+            <span className="hidden text-slate-600 lg:inline">{user.name}</span>
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await logout();
+                } finally {
+                  setActiveWorkspaceId(null);
+                  router.replace("/login");
+                }
+              }}
               className="rounded-md border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-slate-50"
             >
-              লগআউট
+              {tNav("logout")}
             </button>
           </div>
         </div>

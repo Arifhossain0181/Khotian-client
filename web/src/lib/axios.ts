@@ -94,7 +94,8 @@ api.interceptors.response.use(
       original._retry ||
       url.includes("/auth/login") ||
       url.includes("/auth/register") ||
-      url.includes("/auth/refresh")
+      url.includes("/auth/refresh") ||
+      url.includes("/auth/logout")
     ) {
       return Promise.reject(error);
     }

@@ -55,8 +55,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     const refresh = getRefreshToken();
-    await authService.logout(refresh);
-    setUser(null);
+    try {
+      await authService.logout(refresh);
+    } catch {
+      // Local session clear is still required.
+    } finally {
+      setUser(null);
+    }
   }, []);
 
   const value = useMemo(
