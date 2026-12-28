@@ -9,6 +9,12 @@ const inter = Inter({
   display: "swap",
 });
 
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
 const bodyFont = Noto_Sans_Bengali({
   subsets: ["bengali", "latin"],
   variable: "--font-body",
