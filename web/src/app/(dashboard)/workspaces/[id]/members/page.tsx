@@ -243,6 +243,9 @@ export default function WorkspaceMembersPage() {
                   <p className="text-sm font-medium text-[var(--forest)]">Invitation token (share securely)</p>
                   <p className="mt-1 text-xs text-[var(--ink-muted)]">This token is shown once. The recipient can accept via API/client flow.</p>
                   <code className="mt-2 block break-all rounded bg-white px-2 py-2 text-xs text-[var(--ink)]">{lastToken}</code>
+                  <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                    Share link: <span className="font-mono">/invitations/accept?token={lastToken}</span>
+                  </p>
                 </div>
               )}
             </CardContent>

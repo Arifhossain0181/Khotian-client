@@ -60,6 +60,11 @@ export async function deleteLandCase(id: string): Promise<void> {
   await api.delete(`/land-cases/${id}`);
 }
 
+export async function restoreLandCase(id: string): Promise<LandCase> {
+  const { data } = await api.post<{ landCase: LandCase }>(`/land-cases/${id}/restore`, {});
+  return data.landCase;
+}
+
 export async function fetchLandCaseActivity(id: string): Promise<LandCaseActivity[]> {
   const { data } = await api.get<{ activity: LandCaseActivity[] }>(`/land-cases/${id}/activity`);
   return data.activity;

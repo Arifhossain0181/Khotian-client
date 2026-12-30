@@ -11,7 +11,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { can, ROLE_LABELS } from "@/lib/workspace-permissions";
-import { archiveLandCase, deleteLandCase, fetchLandCase, fetchLandCaseActivity } from "@/services/land-cases";
+import { archiveLandCase, deleteLandCase, fetchLandCase, fetchLandCaseActivity, restoreLandCase } from "@/services/land-cases";
 import { fetchWorkspace } from "@/services/workspaces";
 import { useAuth } from "@/store/auth-context";
 import { toastError, toastSuccess } from "@/store/toast-store";
@@ -97,6 +97,17 @@ export default function LandCaseDetailPage() {
     onError: (err) => toastError(getApiErrorMessage(err, "Could not delete case.")),
   });
 
+  const restoreMutation = useMutation({
+    mutationFn: () => restoreLandCase(id),
+    onSuccess: async () => {
+      toastSuccess("Case restored.");
+      await qc.invalidateQueries({ queryKey: ["land-case", id] });
+      await qc.invalidateQueries({ queryKey: ["land-case-activity", id] });
+      await qc.invalidateQueries({ queryKey: ["land-cases"] });
+    },
+    onError: (err) => toastError(getApiErrorMessage(err, "Could not restore case.")),
+  });
+
   const landCase = caseQuery.data;
   const ws = wsQuery.data;
   const role = ws?.role;
@@ -145,18 +156,28 @@ export default function LandCaseDetailPage() {
             Workspace: {ws ? <Link href={`/workspaces/${ws.id}`} className="text-[var(--forest)] hover:underline">{ws.name}</Link> : landCase.workspaceId}
             {role ? <span> · Your role: {ROLE_LABELS[role]}</span> : null}
           </p>
+          {landCase.deletedAt && (
+            <div className="mt-3 rounded-xl border border-[#efcfc9] bg-[#fbefed] px-4 py-3 text-sm text-[#8f2f24]">
+              This case is soft-deleted. Authorized users can restore it.
+            </div>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
-          {canEditThis && (
+          {canEditThis && !landCase.deletedAt && (
             <Link href={`/land-cases/${landCase.id}/settings`}>
               <Button variant="secondary">Edit / Settings</Button>
             </Link>
           )}
-          {canArchiveThis && landCase.status !== "ARCHIVED" && (
+          {canArchiveThis && !landCase.deletedAt && landCase.status !== "ARCHIVED" && (
             <Button variant="secondary" onClick={() => setConfirmArchive(true)}>Archive</Button>
           )}
-          {canDeleteThis && (
+          {canDeleteThis && !landCase.deletedAt && (
             <Button variant="danger" onClick={() => setConfirmDelete(true)}>Delete</Button>
+          )}
+          {canDeleteThis && landCase.deletedAt && (
+            <Button variant="secondary" onClick={() => restoreMutation.mutate()} disabled={restoreMutation.isPending}>
+              {restoreMutation.isPending ? "Restoring..." : "Restore case"}
+            </Button>
           )}
         </div>
       </div>

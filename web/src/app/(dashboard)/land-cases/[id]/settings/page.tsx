@@ -14,7 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { can } from "@/lib/workspace-permissions";
-import { archiveLandCase, deleteLandCase, fetchLandCase, updateLandCase } from "@/services/land-cases";
+import { archiveLandCase, deleteLandCase, fetchLandCase, restoreLandCase, updateLandCase } from "@/services/land-cases";
 import { fetchWorkspace, fetchWorkspaceMembers } from "@/services/workspaces";
 import { useAuth } from "@/store/auth-context";
 import { toastError, toastSuccess } from "@/store/toast-store";
@@ -109,6 +109,17 @@ export default function LandCaseSettingsPage() {
       router.push("/land-cases");
     },
     onError: (err) => toastError(getApiErrorMessage(err, "Could not delete case.")),
+  });
+
+  const restoreMutation = useMutation({
+    mutationFn: () => restoreLandCase(id),
+    onSuccess: async () => {
+      toastSuccess("Case restored.");
+      await qc.invalidateQueries({ queryKey: ["land-case", id] });
+      await qc.invalidateQueries({ queryKey: ["land-case-activity", id] });
+      await qc.invalidateQueries({ queryKey: ["land-cases"] });
+    },
+    onError: (err) => toastError(getApiErrorMessage(err, "Could not restore case.")),
   });
 
   const landCase = caseQuery.data;
@@ -259,7 +270,13 @@ export default function LandCaseSettingsPage() {
               <p className="font-medium text-[var(--ink)]">Delete case</p>
               <p className="mt-1 text-sm text-[var(--ink-muted)]">Soft-deletes the case and removes it from normal lists.</p>
             </div>
-            <Button variant="danger" disabled={!canDeleteThis} onClick={() => setConfirmDelete(true)}>Delete case</Button>
+            {landCase.deletedAt ? (
+              <Button variant="secondary" disabled={!canDeleteThis || restoreMutation.isPending} onClick={() => restoreMutation.mutate()}>
+                {restoreMutation.isPending ? "Restoring..." : "Restore case"}
+              </Button>
+            ) : (
+              <Button variant="danger" disabled={!canDeleteThis} onClick={() => setConfirmDelete(true)}>Delete case</Button>
+            )}
           </div>
         </CardContent>
       </Card>

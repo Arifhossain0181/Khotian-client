@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { ROLE_LABELS } from "@/lib/workspace-permissions";
-import { createWorkspace, fetchWorkspaces } from "@/services/workspaces";
+import { createWorkspace, fetchWorkspaces, restoreWorkspace } from "@/services/workspaces";
 import { useWorkspaceStore } from "@/store/workspace-store";
 import { toastError, toastSuccess } from "@/store/toast-store";
 
@@ -134,21 +134,40 @@ export default function WorkspacesPage() {
                         <Badge tone={ws.role === "OWNER" ? "success" : ws.role === "ADMIN" ? "info" : "neutral"}>
                           {ROLE_LABELS[ws.role]}
                         </Badge>
+                        {ws.deletedAt && <Badge tone="danger">Deleted</Badge>}
                       </div>
                       <p className="mt-1 text-xs text-[var(--ink-muted)]">/{ws.slug}</p>
                       {ws.description && <p className="mt-2 text-sm text-[var(--ink-muted)]">{ws.description}</p>}
                     </div>
                     <div className="flex items-center gap-2">
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => {
-                          setActiveWorkspaceId(ws.id);
-                          toastSuccess(`Active workspace set to "${ws.name}".`);
-                        }}
-                      >
-                        Set active
-                      </Button>
+                      {ws.deletedAt ? (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={async () => {
+                            try {
+                              await restoreWorkspace(ws.id);
+                              toastSuccess("Workspace restored.");
+                              await refetch();
+                            } catch (err) {
+                              toastError(getApiErrorMessage(err, "Could not restore workspace."));
+                            }
+                          }}
+                        >
+                          Restore
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => {
+                            setActiveWorkspaceId(ws.id);
+                            toastSuccess(`Active workspace set to "${ws.name}".`);
+                          }}
+                        >
+                          Set active
+                        </Button>
+                      )}
                       <Link href={`/workspaces/${ws.id}`}>
                         <Button size="sm">Open</Button>
                       </Link>

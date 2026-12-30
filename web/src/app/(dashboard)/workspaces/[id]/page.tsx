@@ -60,20 +60,27 @@ export default function WorkspaceDetailPage() {
               {ROLE_LABELS[ws.role]}
             </Badge>
           </div>
-          <p className="mt-2 text-sm text-[var(--ink-muted)]">/{ws.slug}</p>
+          <p className="mt-2 text-sm text-[var(--ink-muted)]">/{ws.slug}{ws.deletedAt ? " · deleted" : ""}</p>
+          {ws.deletedAt && (
+            <div className="mt-3 rounded-xl border border-[#efcfc9] bg-[#fbefed] px-4 py-3 text-sm text-[#8f2f24]">
+              This workspace is deleted. Restore it from the Workspaces list (owner only).
+            </div>
+          )}
           {ws.description && <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--ink-muted)]">{ws.description}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setActiveWorkspaceId(ws.id);
-              toastSuccess(`Active workspace set to "${ws.name}".`);
-            }}
-          >
-            Set active
-          </Button>
-          {can(ws.role, "workspace:update") && (
+          {!ws.deletedAt && (
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setActiveWorkspaceId(ws.id);
+                toastSuccess(`Active workspace set to "${ws.name}".`);
+              }}
+            >
+              Set active
+            </Button>
+          )}
+          {can(ws.role, "workspace:update") && !ws.deletedAt && (
             <Link href={`/workspaces/${ws.id}/settings`}>
               <Button variant="secondary">Settings</Button>
             </Link>

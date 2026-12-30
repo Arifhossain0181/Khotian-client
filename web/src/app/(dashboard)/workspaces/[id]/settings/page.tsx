@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { can } from "@/lib/workspace-permissions";
-import { deleteWorkspace, fetchWorkspace, updateWorkspace } from "@/services/workspaces";
+import { deleteWorkspace, fetchWorkspace, restoreWorkspace, updateWorkspace } from "@/services/workspaces";
 import { useWorkspaceStore } from "@/store/workspace-store";
 import { toastError, toastSuccess } from "@/store/toast-store";
 
@@ -80,9 +80,20 @@ export default function WorkspaceSettingsPage() {
       toastSuccess("Workspace deleted.");
       if (activeWorkspaceId === id) setActiveWorkspaceId(null);
       await qc.invalidateQueries({ queryKey: ["workspaces"] });
+      await qc.invalidateQueries({ queryKey: ["workspace", id] });
       router.push("/workspaces");
     },
     onError: (err) => toastError(getApiErrorMessage(err, "Could not delete workspace.")),
+  });
+
+  const restoreMutation = useMutation({
+    mutationFn: () => restoreWorkspace(id),
+    onSuccess: async () => {
+      toastSuccess("Workspace restored.");
+      await qc.invalidateQueries({ queryKey: ["workspaces"] });
+      await qc.invalidateQueries({ queryKey: ["workspace", id] });
+    },
+    onError: (err) => toastError(getApiErrorMessage(err, "Could not restore workspace.")),
   });
 
   if (isLoading) return <div className="space-y-4"><Skeleton className="h-10 w-64" /><Skeleton className="h-64 w-full" /></div>;
@@ -174,9 +185,15 @@ export default function WorkspaceSettingsPage() {
                 Soft-deletes this workspace. Members will lose access. Only owners can perform this action.
               </p>
             </div>
-            <Button variant="danger" disabled={!canDelete} onClick={() => setConfirmDelete(true)}>
-              Delete workspace
-            </Button>
+            {ws.deletedAt ? (
+              <Button variant="secondary" disabled={!canDelete || restoreMutation.isPending} onClick={() => restoreMutation.mutate()}>
+                {restoreMutation.isPending ? "Restoring..." : "Restore workspace"}
+              </Button>
+            ) : (
+              <Button variant="danger" disabled={!canDelete} onClick={() => setConfirmDelete(true)}>
+                Delete workspace
+              </Button>
+            )}
           </div>
         </CardContent>
       </Card>

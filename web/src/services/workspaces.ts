@@ -41,6 +41,10 @@ export async function deleteWorkspace(workspaceId: string): Promise<void> {
   await api.delete(`/workspaces/${workspaceId}`);
 }
 
+export async function restoreWorkspace(workspaceId: string): Promise<void> {
+  await api.post(`/workspaces/${workspaceId}/restore`, {});
+}
+
 export async function fetchWorkspaceMembers(workspaceId: string): Promise<WorkspaceMember[]> {
   const { data } = await api.get<{ members: WorkspaceMember[] }>(
     `/workspaces/${workspaceId}/members`,
