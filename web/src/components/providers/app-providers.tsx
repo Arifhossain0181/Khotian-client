@@ -7,6 +7,7 @@ import bnMessages from "@/messages/bn.json";
 import enMessages from "@/messages/en.json";
 import { AuthProvider } from "@/store/auth-context";
 import { useWorkspaceStore } from "@/store/workspace-store";
+import { Toaster } from "@/components/ui/toaster";
 
 const MESSAGES = {
   bn: bnMessages,
@@ -32,7 +33,10 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <NextIntlClientProvider locale={locale} messages={MESSAGES[locale]} timeZone="Asia/Dhaka">
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          {children}
+          <Toaster />
+        </AuthProvider>
       </NextIntlClientProvider>
     </QueryClientProvider>
   );

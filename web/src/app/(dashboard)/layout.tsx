@@ -73,13 +73,15 @@ export default function DashboardLayout({
   return (
     <div className="min-h-screen bg-slate-50">
       <header className="border-b bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-6">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div className="flex items-center gap-5">
             <Link href={dashboardHref} className="text-lg font-semibold text-emerald-800">
               {tBrand("brand")}
             </Link>
-            <nav aria-label={tNav("dashboard")} className="flex items-center gap-1 text-sm">
+            <nav aria-label={tNav("dashboard")} className="flex flex-wrap items-center gap-1 text-sm">
               <NavLink href={dashboardHref} label={tNav("dashboard")} />
+              <NavLink href="/workspaces" label="Workspaces" />
+              <NavLink href="/land-cases" label="Land Cases" />
               <NavLink href="/documents" label={tNav("documents")} />
               <NavLink href="/comparisons" label={tNav("comparisons")} />
               <NavLink href="/reports" label={tNav("reports")} />
@@ -92,7 +94,7 @@ export default function DashboardLayout({
                 aria-label={tBrand("workspace.label")}
                 value={activeWorkspaceId ?? workspaces[0].id}
                 onChange={(e) => setActiveWorkspaceId(e.target.value)}
-                className="hidden max-w-[170px] truncate rounded-md border border-[var(--line)] bg-[var(--paper)] px-2.5 py-1 text-xs text-[var(--ink)] sm:inline-block"
+                className="hidden max-w-[180px] truncate rounded-md border border-[var(--line)] bg-[var(--paper)] px-2.5 py-1.5 text-xs text-[var(--ink)] sm:inline-block"
               >
                 {workspaces.map((ws) => (
                   <option key={ws.id} value={ws.id}>
@@ -129,7 +131,7 @@ export default function DashboardLayout({
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
+      <main className="mx-auto max-w-7xl px-4 py-6">{children}</main>
     </div>
   );
 }
